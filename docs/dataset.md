@@ -168,6 +168,7 @@ created → approved → invoiced → processing → shipped → delivered
 
 **Замечания.**
 У 3 заказов оплата не определена со статусов `canceled`.
+
 ---
 
 ## order_reviews
