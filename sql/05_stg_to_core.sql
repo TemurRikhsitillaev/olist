@@ -26,19 +26,21 @@ FROM stg.sellers
 ON CONFLICT (seller_id) DO NOTHING;
 
 -- core.dim_product
-INSERT INTO core.dim_product (product_id, category_name, name_length,
+INSERT INTO core.dim_product (product_id, category_name, category_name_en, name_length,
                               description_length, photos_qty, weight_g,
                               length_cm, height_cm, width_cm)
-SELECT product_id,
-       product_category_name,
-       product_name_lenght::integer,
-       product_description_lenght::integer,
-       product_photos_qty::integer,
-       product_weight_g::integer,
-       product_length_cm::integer,
-       product_height_cm::integer,
-       product_width_cm::integer
-FROM stg.products
+SELECT p.product_id,
+       p.product_category_name,
+         pcnt.product_category_name_english,
+       p.product_name_lenght::integer,
+       p.product_description_lenght::integer,
+       p.product_photos_qty::integer,
+       p.product_weight_g::integer,
+       p.product_length_cm::integer,
+       p.product_height_cm::integer,
+       p.product_width_cm::integer
+FROM stg.products AS p
+    LEFT JOIN stg.product_category_name_translation AS pcnt ON p.product_category_name = pcnt.product_category_name
 ON CONFLICT (product_id) DO NOTHING;
 
 -- core.dim_customer

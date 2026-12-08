@@ -262,6 +262,7 @@ created → approved → invoiced → processing → shipped → delivered
 | Колонка | Пустых | Доля | Это брак или норма |
 |---|---|---|---|
 |`product_category_name`|610|1.85|допустимый пропуск                    |
+|`product_category_name_en`|623|1.89|допустимый пропуск                    |
 |`product_name_lenght`|610|1.85|допустимый пропуск                    |
 |`product_description_lenght`|610|1.85|допустимый пропуск                    |
 |`product_photos_qty`         |610|1.85|допустимый пропуск                    |

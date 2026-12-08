@@ -29,6 +29,7 @@ CREATE TABLE core.dim_product(
     product_sk BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
     product_id TEXT UNIQUE NOT NULL,
     category_name TEXT,
+    category_name_en TEXT,
     name_length INTEGER,
     description_length INTEGER,
     photos_qty INTEGER,
