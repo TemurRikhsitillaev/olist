@@ -52,28 +52,31 @@ FROM stg.customers
 ON CONFLICT (customer_id) DO NOTHING;
 
 -- core.fct_order
-INSERT INTO core.fct_order (order_id, customer_id, status, purchase_at, approved_at, delivered_carrier_at, delivered_customer_at, estimated_delivery_date)
-SELECT order_id,
-       customer_id,
-       order_status,
-       order_purchase_timestamp::timestamp,
-       order_approved_at::timestamp,
-       order_delivered_carrier_date::timestamp,
-       order_delivered_customer_date::timestamp,
-       order_estimated_delivery_date::date
-FROM stg.orders
+INSERT INTO core.fct_order (order_id, customer_sk, status, purchase_at, approved_at, delivered_carrier_at, delivered_customer_at, estimated_delivery_date)
+SELECT o.order_id,
+       c.customer_sk,
+       o.order_status,
+       o.order_purchase_timestamp::timestamp,
+       o.order_approved_at::timestamp,
+       o.order_delivered_carrier_date::timestamp,
+       o.order_delivered_customer_date::timestamp,
+       o.order_estimated_delivery_date::date
+FROM stg.orders AS o
+    INNER JOIN core.dim_customer AS c ON o.customer_id = c.customer_id
 ON CONFLICT (order_id) DO NOTHING;
 
 -- core.fct_order_item
-INSERT INTO core.fct_order_item (order_id, order_item_id, product_id, seller_id, shipping_limit_date, price, freight_value)
-SELECT order_id,
-       order_item_id::integer,
-       product_id,
-       seller_id,
-       shipping_limit_date::timestamp,
-       price::numeric,
-       freight_value::numeric
-FROM stg.order_items
+INSERT INTO core.fct_order_item (order_id, order_item_id, product_sk, seller_sk, shipping_limit_date, price, freight_value)
+SELECT oi.order_id,
+       oi.order_item_id::integer,
+       p.product_sk,
+       s.seller_sk,
+       oi.shipping_limit_date::timestamp,
+       oi.price::numeric,
+       oi.freight_value::numeric
+FROM stg.order_items AS oi
+    INNER JOIN core.dim_product AS p ON oi.product_id = p.product_id
+    INNER JOIN core.dim_seller AS s ON oi.seller_id = s.seller_id
 ON CONFLICT (order_id, order_item_id) DO NOTHING;
 
 INSERT INTO core.fct_payment (order_id, sequential, type, installments, value)
@@ -95,7 +98,3 @@ SELECT review_id,
        review_answer_timestamp::timestamp
 FROM stg.order_reviews
 ON CONFLICT (review_id, order_id) DO NOTHING;
-
-select count(*) as rows, count(distinct (review_id, order_id)) as cnt from core.fct_review;
--- rows - 99 224
--- cnt - 99 224

@@ -49,7 +49,7 @@ CREATE TABLE core.dim_customer(
 
 CREATE TABLE core.fct_order(
     order_id TEXT PRIMARY KEY,
-    customer_id TEXT UNIQUE NOT NULL REFERENCES core.dim_customer(customer_id),
+    customer_sk BIGINT NOT NULL REFERENCES core.dim_customer(customer_sk),
     status TEXT NOT NULL,
     purchase_at TIMESTAMP NOT NULL,
     approved_at TIMESTAMP,
@@ -61,8 +61,8 @@ CREATE TABLE core.fct_order(
 CREATE TABLE core.fct_order_item(
     order_id TEXT NOT NULL REFERENCES core.fct_order(order_id),
     order_item_id INTEGER NOT NULL,
-    product_id TEXT NOT NULL REFERENCES core.dim_product(product_id),
-    seller_id TEXT NOT NULL REFERENCES core.dim_seller(seller_id),
+    product_sk BIGINT NOT NULL REFERENCES core.dim_product(product_sk),
+    seller_sk BIGINT NOT NULL REFERENCES core.dim_seller(seller_sk),
     shipping_limit_date TIMESTAMP NOT NULL,
     price NUMERIC NOT NULL,
     freight_value NUMERIC NOT NULL,
