@@ -139,12 +139,12 @@ docker exec -it olist-pg createdb -U postgres olist
 Дальше из корня проекта:
 
 ```bash
-psql -U postgres -d olist -f sql/01_staging_ddl.sql
-psql -U postgres -d olist -f sql/02_load.sql
-psql -U postgres -d olist -f sql/04_core_ddl.sql
-psql -U postgres -d olist -f sql/05_stg_to_core.sql
-psql -U postgres -d olist -f sql/06_mart_ddl.sql
-psql -U postgres -d olist -f sql/07_core_to_mart.sql
+psql -h localhost -p 5432 -U postgres -d olist -f sql/01_staging_ddl.sql
+psql -h localhost -p 5432 -U postgres -d olist -f sql/02_load.sql
+psql -h localhost -p 5432 -U postgres -d olist -f sql/04_core_ddl.sql
+psql -h localhost -p 5432 -U postgres -d olist -f sql/05_stg_to_core.sql
+psql -h localhost -p 5432 -U postgres -d olist -f sql/06_mart_ddl.sql
+psql -h localhost -p 5432 -U postgres -d olist -f sql/07_core_to_mart.sql
 ```
 
 `sql/03_profiling.sql` — разведочные запросы, для сборки не нужны. Файлы в `analysis/` тоже запускаются отдельно.
