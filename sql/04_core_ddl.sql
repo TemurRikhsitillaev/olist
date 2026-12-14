@@ -1,14 +1,6 @@
 DROP SCHEMA IF EXISTS core CASCADE;
 CREATE SCHEMA core;
 
-CREATE TABLE core.dim_date(
-    date DATE PRIMARY KEY,
-    year SMALLINT NOT NULL,
-    month SMALLINT NOT NULL,
-    iso_day_of_week SMALLINT NOT NULL,
-    is_weekend BOOLEAN NOT NULL
-);
-
 CREATE TABLE core.dim_geo(
     zip_code_prefix TEXT PRIMARY KEY,
     latitude DOUBLE PRECISION NOT NULL,

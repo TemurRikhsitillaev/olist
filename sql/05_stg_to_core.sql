@@ -1,13 +1,3 @@
--- core.dim_date
-INSERT INTO core.dim_date (date, year, month, iso_day_of_week, is_weekend)
-SELECT GENERATE_SERIES::date AS date,
-       EXTRACT(YEAR FROM GENERATE_SERIES) AS year,
-       EXTRACT(MONTH FROM GENERATE_SERIES) AS month,
-       EXTRACT(ISODOW FROM GENERATE_SERIES) AS iso_day_of_week,
-       EXTRACT(ISODOW FROM GENERATE_SERIES) IN (6, 7) AS is_weekend
-FROM GENERATE_SERIES('2016-09-04'::date, '2018-11-12'::date, '1 day'::interval)
-ON CONFLICT (date) DO NOTHING;
-
 -- core.dim_geo
 INSERT INTO core.dim_geo (zip_code_prefix, latitude, longitude, state, city)
 SELECT geolocation_zip_code_prefix AS zip_code_prefix,

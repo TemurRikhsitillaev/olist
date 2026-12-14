@@ -334,8 +334,7 @@ ORDER BY cnt DESC;
 -- Техника: даты в формате YYYY-MM-DD HH:MM:SS сравниваются как
 -- текст корректно, приводить типы не обязательно.
 
--- E1. Границы календаря dim_date по пяти полям дат в orders.
---     Решение: границы для dim_date.
+-- E1. Период данных: самая ранняя и самая поздняя дата по пяти полям дат в orders.
 SELECT MIN(LEAST(order_purchase_timestamp, order_approved_at, order_delivered_carrier_date, order_delivered_customer_date, order_estimated_delivery_date)) AS least_date,
        MAX(GREATEST(order_purchase_timestamp, order_approved_at, order_delivered_carrier_date, order_delivered_customer_date, order_estimated_delivery_date)) AS greatest_date
 FROM stg.orders;

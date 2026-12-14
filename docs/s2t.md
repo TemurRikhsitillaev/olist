@@ -1,26 +1,5 @@
 # S2T — правила загрузки в core
 
-## core.dim_date
-
-**Гранулярность.** Одна строка на календарный день.
-
-**Период.** С 2016-09-04 по 2018-11-12 включительно.
-
-| Поле в core | Тип | Источник | Правило | Что считается ошибкой |
-|---|---|---|---|---|
-| `date` | `date` | `generate_series` | Сгенерировать по одной дате в день. Дата — первичный ключ. | Пропуск или повтор даты |
-| `year` | `smallint` | `date` | Извлечь год | `NULL` |
-| `month` | `smallint` | `date` | Извлечь номер месяца | `NULL` или значение вне 1–12 |
-| `iso_day_of_week` | `smallint` | `date` | Извлечь ISO-номер дня недели: понедельник — 1, воскресенье — 7 | `NULL` или значение вне 1–7 |
-| `is_weekend` | `boolean` | `iso_day_of_week` | `true` для 6 и 7, иначе `false` | `NULL` или несоответствие дню недели |
-
-**Повторная загрузка.** Существующие даты пропускаются.
-
-**Проверка после загрузки.** 800 уникальных дат. Минимум — 2016-09-04,
-максимум — 2018-11-12
-
----
-
 ## core.dim_geo
 
 **Гранулярность.** Одна строка это почтовый префикс.
@@ -108,7 +87,7 @@
 | Поле в core | Тип | Источник | Правило | Что считается ошибкой |
 |---|---|---|---|---|
 |`order_id`|`text`|`stg.orders.order_id`|Берётся исходный text|Повтор или NULL|
-|`customer_id`|`text`|`stg.orders.customer_id`|Берётся исходный text|Повтор или NULL или отсутствие соответствующего клиента в `core.dim_customer`|
+|`customer_sk`|`bigint`|`stg.orders.customer_id` → `core.dim_customer`|Суррогатный ключ клиента: `INNER JOIN core.dim_customer` по `customer_id`. Внешний ключ на `core.dim_customer.customer_sk`.|NULL или отсутствие соответствующего клиента в `core.dim_customer`|
 |`status`|`text`|`stg.orders.order_status`|Берётся исходный text|NULL|
 |`purchase_at`|`timestamp`|`stg.orders.order_purchase_timestamp`|Исходный text приводится к timestamp|NULL|
 |`approved_at`|`timestamp`|`stg.orders.order_approved_at`|Исходный text приводится к timestamp|NULL допустим|
@@ -132,8 +111,8 @@
 |---|---|---|---|---|
 | `order_id` | `text` | `stg.order_items.order_id` | Переносится из источника. Внешний ключ на `core.fct_order.order_id`. | `NULL` или отсутствие соответствующего заказа |
 | `order_item_id` | `integer` | `stg.order_items.order_item_id` | Приводится к `integer`. Номер позиции внутри заказа. | `NULL`, значение не приводится к `integer` или этот номер уже встречается в том же заказе |
-| `product_id` | `text` | `stg.order_items.product_id` | Переносится из источника. Внешний ключ на `core.dim_product.product_id`. | `NULL` или отсутствие соответствующего товара |
-| `seller_id` | `text` | `stg.order_items.seller_id` | Переносится из источника. Внешний ключ на `core.dim_seller.seller_id`. | `NULL` или отсутствие соответствующего продавца |
+| `product_sk` | `bigint` | `stg.order_items.product_id` → `core.dim_product` | Суррогатный ключ товара: `INNER JOIN core.dim_product` по `product_id`. Внешний ключ на `core.dim_product.product_sk`. | `NULL` или отсутствие соответствующего товара |
+| `seller_sk` | `bigint` | `stg.order_items.seller_id` → `core.dim_seller` | Суррогатный ключ продавца: `INNER JOIN core.dim_seller` по `seller_id`. Внешний ключ на `core.dim_seller.seller_sk`. | `NULL` или отсутствие соответствующего продавца |
 | `shipping_limit_date` | `timestamp` | `stg.order_items.shipping_limit_date` | Приводится к `timestamp` с сохранением даты и времени. | `NULL` или значение не приводится к `timestamp` |
 | `price` | `numeric` | `stg.order_items.price` | Приводится к `numeric`. Хранится цена одной позиции. | `NULL` или значение не приводится к `numeric` |
 | `freight_value` | `numeric` | `stg.order_items.freight_value` | Приводится к `numeric`. Хранится стоимость доставки для позиции. | `NULL` или значение не приводится к `numeric` |
